@@ -1,0 +1,32 @@
+trigger:
+  - main
+
+variables:
+  # Set these in the pipeline or library: imageRegistry (e.g. myregistry.azurecr.io or docker.io/youruser), imageRepository (e.g. myapp), imageTag (optional)
+  imageRegistry: ''
+  imageRepository: 'minimal-docker-app'
+  imageTag: '$(Build.BuildId)'
+
+stages:
+  - stage: Build
+    displayName: Build and push Docker image
+    jobs:
+      - job: Build
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - task: Docker@2
+            displayName: Build and push image
+            inputs:
+              containerRegistry: '$(dockerRegistryServiceConnection)'
+              repository: '$(imageRegistry)/$(imageRepository)'
+              command: 'buildAndPush'
+              Dockerfile: '**/Dockerfile'
+              tags: |
+                $(imageTag)
+
+# Notes:
+# - Create a service connection and set pipeline variable 'dockerRegistryServiceConnection' to the service connection's name.
+# - For ACR, set imageRegistry to your ACR login server (e.g. myacr.azurecr.io) and repository to the image name.
+# - For Docker Hub, imageRegistry can be 'docker.io/youruser' or left blank and use repository 'youruser/imagename'.
+# - Alternatively, replace Docker@2 with script steps if you prefer az acr build or docker login/build/push commands.

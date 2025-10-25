@@ -1,0 +1,15 @@
+# Use Node LTS
+FROM node:18-alpine
+
+# Create app directory
+WORKDIR /usr/src/app
+
+# Install app dependencies
+COPY package.json ./
+RUN npm ci --only=production
+
+# Bundle app source
+COPY app ./app
+
+EXPOSE 3000
+CMD ["node", "app/index.js"]
